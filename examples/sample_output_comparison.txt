@@ -1,0 +1,187 @@
+Performance Improvement of Hybrid Memory Systems Using Intelligent Page Migration
+Lightweight intelligent page migration simulator inspired by hybrid memory research
+
+Enter total number of memory accesses: Enter page reference sequence:
+Enter access type sequence using 0 for read and 1 for write:
+Enter DRAM capacity: Enter NVM capacity: Enter baseline hotness threshold: Enter improved initial threshold: 
+================ BASELINE SIMULATION ================
+Baseline policy: fixed hotness threshold with simple LRU-style DRAM eviction
+
+Access 1: Page 1 Read
+Result: Page fault
+Migration: No migration
+Current DRAM contents: [ empty ]
+Current NVM contents: [ 1 ]
+Running cost: 3
+
+Access 2: Page 2 Write
+Result: Page fault
+Migration: No migration
+Current DRAM contents: [ empty ]
+Current NVM contents: [ 1 2 ]
+Running cost: 9
+
+Access 3: Page 3 Read
+Result: Page fault
+Migration: No migration
+Current DRAM contents: [ empty ]
+Current NVM contents: [ 1 2 3 ]
+Running cost: 12
+
+Access 4: Page 1 Write
+Result: NVM hit
+Migration: No migration
+Current DRAM contents: [ empty ]
+Current NVM contents: [ 1 2 3 ]
+Running cost: 18
+
+Access 5: Page 4 Write
+Result: Page fault
+NVM replacement: Page 2 removed from NVM
+Migration: No migration
+Current DRAM contents: [ empty ]
+Current NVM contents: [ 1 3 4 ]
+Running cost: 24
+
+Access 6: Page 2 Read
+Result: Page fault
+NVM replacement: Page 3 removed from NVM
+Migration: No migration
+Current DRAM contents: [ empty ]
+Current NVM contents: [ 1 2 4 ]
+Running cost: 27
+
+Access 7: Page 5 Write
+Result: Page fault
+NVM replacement: Page 1 removed from NVM
+Migration: No migration
+Current DRAM contents: [ empty ]
+Current NVM contents: [ 2 4 5 ]
+Running cost: 33
+
+Access 8: Page 1 Read
+Result: Page fault
+NVM replacement: Page 4 removed from NVM
+Migration: Page 1 moved from NVM to DRAM
+Current DRAM contents: [ 1 ]
+Current NVM contents: [ 2 5 ]
+Running cost: 40
+
+Baseline Final Summary
+Total DRAM reads: 0
+Total DRAM writes: 0
+Total NVM reads: 4
+Total NVM writes: 4
+Total DRAM accesses: 0
+Total NVM accesses: 8
+Total migrations: 1
+Total page faults: 7
+Total cost: 40
+Final DRAM contents: [ 1 ]
+Final NVM contents: [ 2 5 ]
+
+================ IMPROVED SIMULATION ================
+Improved policy: read and write aware scoring with adaptive threshold and cost-aware migration
+
+Access 1: Page 1 Read
+Result: Page fault
+Priority score of page 1: 2
+Migration decision: Skipped because priority score is not above threshold
+Migration: No migration
+Current threshold: 4
+Current DRAM contents: [ empty ]
+Current NVM contents: [ 1 ]
+Running cost: 3
+
+Access 2: Page 2 Write
+Result: Page fault
+Priority score of page 2: 7
+Migration: Page 2 moved from NVM to DRAM before the write access
+Current threshold: 4
+Current DRAM contents: [ 2 ]
+Current NVM contents: [ 1 ]
+Running cost: 8
+
+Access 3: Page 3 Read
+Result: Page fault
+Priority score of page 3: 2
+Migration decision: Skipped because priority score is not above threshold
+Migration: No migration
+Current threshold: 4
+Current DRAM contents: [ 2 ]
+Current NVM contents: [ 1 3 ]
+Running cost: 11
+
+Access 4: Page 1 Write
+Result: NVM hit
+Priority score of page 1: 9
+Migration: Page 1 moved from NVM to DRAM before the write access
+Current threshold: 4
+Current DRAM contents: [ 1 2 ]
+Current NVM contents: [ 3 ]
+Running cost: 16
+
+Access 5: Page 4 Write
+Result: Page fault
+Priority score of page 4: 7
+Lowest DRAM retention score: Page 2 score 7
+Migration decision: Pre-write migration skipped because replacement cost is too high
+Migration: No migration
+Current threshold: 4
+Current DRAM contents: [ 1 2 ]
+Current NVM contents: [ 3 4 ]
+Running cost: 22
+
+Access 6: Page 2 Read
+Result: DRAM hit
+Retention score of page 2: 10
+Migration: No migration
+Current threshold: 4
+Current DRAM contents: [ 1 2 ]
+Current NVM contents: [ 3 4 ]
+Running cost: 23
+
+Access 7: Page 5 Write
+Result: Page fault
+Priority score of page 5: 7
+Lowest DRAM retention score: Page 1 score 8
+Migration decision: Pre-write migration skipped because replacement cost is too high
+Migration: No migration
+Current threshold: 4
+Current DRAM contents: [ 1 2 ]
+Current NVM contents: [ 3 4 5 ]
+Running cost: 29
+
+Access 8: Page 1 Read
+Result: DRAM hit
+Retention score of page 1: 11
+Migration: No migration
+Current threshold: 4
+Current DRAM contents: [ 1 2 ]
+Current NVM contents: [ 3 4 5 ]
+Running cost: 30
+
+Improved Final Summary
+Total DRAM reads: 2
+Total DRAM writes: 2
+Total NVM reads: 2
+Total NVM writes: 2
+Total DRAM accesses: 4
+Total NVM accesses: 4
+Total migrations: 2
+Total page faults: 5
+Total cost: 30
+Final DRAM contents: [ 1 2 ]
+Final NVM contents: [ 3 4 5 ]
+
+================ COMPARISON SECTION ================
+Baseline total cost: 40
+Improved total cost: 30
+Cost difference (baseline - improved): 10
+Baseline migrations: 1
+Improved migrations: 2
+Baseline NVM writes: 4
+Improved NVM writes: 2
+Baseline DRAM hits: 0
+Improved DRAM hits: 4
+Improved strategy performed better: YES

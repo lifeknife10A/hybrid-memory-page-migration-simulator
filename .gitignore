@@ -1,0 +1,17 @@
+.DS_Store
+.idea/
+.vscode/
+
+build/
+bin/
+
+*.o
+*.obj
+*.out
+*.exe
+*.a
+*.so
+*.dll
+*.dylib
+*.gch
+*.dSYM/
